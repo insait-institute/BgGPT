@@ -221,6 +221,16 @@ response = client.chat.completions.create(
         <p>Responses generated through the BgGPT API contain an invisible watermark, which can later provide evidence that the text was generated with BgGPT.</p>
         <p>As a balance between response quality and watermark reliability, we recommend <code>temperature=0.3</code> for everyday tasks and <code>temperature=0.5</code> with <code>min_p=0.05</code> for creative writing. With other values we cannot guarantee that the watermark will be detected: at a lower <code>temperature</code> (including 0), or when word choice is restricted further, e.g. by a lower <code>top_p</code>, <code>top_k</code> or a higher <code>min_p</code>, it becomes weaker or disappears. Texts shorter than 200 tokens might be too short for reliable watermark detection.</p>
 
+        <h3>Checking a text</h3>
+        <p>To check whether a text shows evidence of the watermark, send it to <code>/v1/watermark/detect</code>. This requires a detection key, which you can request at <a href="https://bggpt.ai/detector/request">bggpt.ai/detector/request</a>.</p>
+        <Code code={`curl -X POST ${apiServer}/v1/watermark/detect \\
+  -H "Content-Type: application/json" \\
+  -H "Authorization: Bearer YOUR_DETECTION_KEY" \\
+  -d '{
+    "model": "bggpt-gemma-3-27b",
+    "text": "текстът за проверка"
+  }'`} lang="bash" theme="github-dark" />
+
         <h2 id="notes">Notes</h2>
         <ul>
           <li>The API is OpenAI-compatible. Any SDK or framework that supports OpenAI (LangChain, LlamaIndex, etc.) works with BgGPT by changing <code>base_url</code> and <code>api_key</code>.</li>
@@ -435,6 +445,16 @@ response = client.chat.completions.create(
         <h2 id="watermark-bg">Воден знак</h2>
         <p>Отговорите, генерирани чрез BgGPT API, съдържат невидим воден знак, който впоследствие може да се използва като улика, че текстът е генериран с BgGPT.</p>
         <p>За баланс между качеството на отговорите и надеждността на водния знак препоръчваме <code>temperature=0.3</code> за обичайни задачи и <code>temperature=0.5</code> с <code>min_p=0.05</code> за творчески текстове. При други стойности не можем да гарантираме, че водният знак ще бъде открит: при по-ниска <code>temperature</code> (включително 0) или при по-силно ограничаване на избора на думи, например чрез по-ниски стойности на <code>top_p</code> и <code>top_k</code> или по-високи стойности на <code>min_p</code>, той отслабва или липсва. Текстове с дължина под 200 токена може да са твърде кратки за ефективно засичане на воден знак.</p>
+
+        <h3>Проверка на текст</h3>
+        <p>За да проверите дали в даден текст има признаци на воден знак, изпратете го към <code>/v1/watermark/detect</code>. За това е необходим ключ за детекция, който можете да заявите на <a href="https://bggpt.ai/detector/request">bggpt.ai/detector/request</a>.</p>
+        <Code code={`curl -X POST ${apiServer}/v1/watermark/detect \\
+  -H "Content-Type: application/json" \\
+  -H "Authorization: Bearer YOUR_DETECTION_KEY" \\
+  -d '{
+    "model": "bggpt-gemma-3-27b",
+    "text": "текстът за проверка"
+  }'`} lang="bash" theme="github-dark" />
 
         <h2 id="notes-bg">Бележки</h2>
         <ul>
