@@ -33,6 +33,7 @@ const proseClasses = 'prose prose-md lg:prose-xl dark:prose-invert dark:prose-he
           <a href="#tool-calling" class="px-3 py-1.5 text-sm rounded-full bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-300 hover:bg-primary hover:text-white transition-colors">Tool Calling</a>
           <a href="#vision" class="px-3 py-1.5 text-sm rounded-full bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-300 hover:bg-primary hover:text-white transition-colors">Vision</a>
           <a href="#model-info" class="px-3 py-1.5 text-sm rounded-full bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-300 hover:bg-primary hover:text-white transition-colors">Model Info</a>
+          <a href="#watermark" class="px-3 py-1.5 text-sm rounded-full bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-300 hover:bg-primary hover:text-white transition-colors">Watermark</a>
         </nav>
       </div>
 
@@ -71,7 +72,7 @@ response = client.chat.completions.create(
         {"role": "user", "content": "Кога е основан Софийският университет?"}
     ],
     max_tokens=16384,
-    temperature=0.2,
+    temperature=0.3,
 )
 print(response.choices[0].message.content)`} lang="python" theme="github-dark" />
 
@@ -85,7 +86,7 @@ print(response.choices[0].message.content)`} lang="python" theme="github-dark" /
       {"role": "user", "content": "Кога е основан Софийският университет?"}
     ],
     "max_tokens": 16384,
-    "temperature": 0.2
+    "temperature": 0.3
   }'`} lang="bash" theme="github-dark" />
 
         <h2 id="streaming">Streaming</h2>
@@ -216,6 +217,10 @@ response = client.chat.completions.create(
           <li><strong>Read more about the model on the</strong> <a href="/blog/bggpt-3-release-en">BgGPT 3.0 blog</a></li>
         </ul>
 
+        <h2 id="watermark">Watermark</h2>
+        <p>Responses generated through the BgGPT API contain an invisible watermark, which can later provide evidence that the text was generated with BgGPT.</p>
+        <p>As a balance between response quality and watermark reliability, we recommend <code>temperature=0.3</code> for everyday tasks and <code>temperature=0.5</code> with <code>min_p=0.05</code> for creative writing. With other values we cannot guarantee that the watermark will be detected: at a lower <code>temperature</code> (including 0), or when word choice is restricted further, e.g. by a lower <code>top_p</code>, <code>top_k</code> or a higher <code>min_p</code>, it becomes weaker or disappears. Texts shorter than 200 tokens might be too short for reliable watermark detection.</p>
+
         <h2 id="notes">Notes</h2>
         <ul>
           <li>The API is OpenAI-compatible. Any SDK or framework that supports OpenAI (LangChain, LlamaIndex, etc.) works with BgGPT by changing <code>base_url</code> and <code>api_key</code>.</li>
@@ -243,6 +248,7 @@ response = client.chat.completions.create(
           <a href="#tool-calling-bg" class="px-3 py-1.5 text-sm rounded-full bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-300 hover:bg-primary hover:text-white transition-colors">Функции</a>
           <a href="#vision-bg" class="px-3 py-1.5 text-sm rounded-full bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-300 hover:bg-primary hover:text-white transition-colors">Изображения</a>
           <a href="#model-info-bg" class="px-3 py-1.5 text-sm rounded-full bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-300 hover:bg-primary hover:text-white transition-colors">Модел</a>
+          <a href="#watermark-bg" class="px-3 py-1.5 text-sm rounded-full bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-300 hover:bg-primary hover:text-white transition-colors">Воден знак</a>
         </nav>
       </div>
 
@@ -281,7 +287,7 @@ response = client.chat.completions.create(
         {"role": "user", "content": "Кога е основан Софийският университет?"}
     ],
     max_tokens=16384,
-    temperature=0.2,
+    temperature=0.3,
 )
 print(response.choices[0].message.content)`} lang="python" theme="github-dark" />
 
@@ -295,7 +301,7 @@ print(response.choices[0].message.content)`} lang="python" theme="github-dark" /
       {"role": "user", "content": "Кога е основан Софийският университет?"}
     ],
     "max_tokens": 16384,
-    "temperature": 0.2
+    "temperature": 0.3
   }'`} lang="bash" theme="github-dark" />
 
         <h2 id="streaming-bg">Стрийминг</h2>
@@ -425,6 +431,10 @@ response = client.chat.completions.create(
           </li>
           <li><strong>Прочетете повече за модела на </strong> <a href="/blog/bggpt-3-release-bg">Блог за BgGPT 3.0</a></li>
         </ul>
+
+        <h2 id="watermark-bg">Воден знак</h2>
+        <p>Отговорите, генерирани чрез BgGPT API, съдържат невидим воден знак, който впоследствие може да се използва като улика, че текстът е генериран с BgGPT.</p>
+        <p>За баланс между качеството на отговорите и надеждността на водния знак препоръчваме <code>temperature=0.3</code> за обичайни задачи и <code>temperature=0.5</code> с <code>min_p=0.05</code> за творчески текстове. При други стойности не можем да гарантираме, че водният знак ще бъде открит: при по-ниска <code>temperature</code> (включително 0) или при по-силно ограничаване на избора на думи, например чрез по-ниски стойности на <code>top_p</code> и <code>top_k</code> или по-високи стойности на <code>min_p</code>, той отслабва или липсва. Текстове с дължина под 200 токена може да са твърде кратки за ефективно засичане на воден знак.</p>
 
         <h2 id="notes-bg">Бележки</h2>
         <ul>
