@@ -221,27 +221,10 @@ response = client.chat.completions.create(
         <p>In accordance with the Terms of Service, responses generated through the BgGPT API carry an invisible, machine-readable mark (a “watermark”), which allows later verification of whether a given text was generated or processed with BgGPT. This makes it easier to integrate BgGPT into third-party products and services, as it helps their providers meet the applicable requirements for marking generated content under the EU Artificial Intelligence Act (AI Act).</p>
         <p>As a balance between response quality and watermark reliability, we recommend <code>temperature=0.3</code> for everyday tasks and <code>temperature=0.5</code> with <code>min_p=0.05</code> for creative writing. With other values we cannot guarantee that watermark checks remain as effective and reliable: at a lower <code>temperature</code> (including 0), or when word choice is restricted further, e.g. by a lower <code>top_p</code>, <code>top_k</code> or a higher <code>min_p</code>, the watermark becomes weaker or disappears. Texts shorter than 200 tokens might be too short for reliable watermark detection.</p>
 
-        <h3>Supported systems and models</h3>
-        <ul>
-          <li>The BgGPT API: answers of <code>bggpt-gemma-3-27b</code>.</li>
-          <li>bggpt.ai: answers of <code>bggpt-gemma-3-27b</code>, including reasoning answers, which are drafted by <code>bggpt-qwen3-122b</code> (Qwen3.5-122B-A10B) and rewritten by <code>bggpt-gemma-3-27b</code>. Such an answer can carry either watermark or both.</li>
-          <li>Answers generated since 1 December 2026. Earlier answers carry no watermark.</li>
-          <li>Detector version: <code>insait-watermark-detector/2</code>. Every report names the version that produced it.</li>
-        </ul>
-
-        <h3>When the watermark is not applied or is less reliable</h3>
-        <ul>
-          <li>Not applied: to requests with <code>temperature=0</code>, and to answers generated before the watermark was enabled.</li>
-          <li>Barely detectable: in answers generated at a <code>temperature</code> of 0.2 or lower.</li>
-          <li>Weaker: when word choice is restricted, e.g. by a lower <code>top_p</code>, <code>top_k</code> or a higher <code>min_p</code>; when the text has been edited, paraphrased, translated or combined with other text, which can also remove it; and in short texts. Texts shorter than 200 tokens are not checked at all.</li>
-        </ul>
-
-        <h3>Method</h3>
-        <p>The watermark is added while the answer is sampled: pseudo-random values derived from a secret key and the preceding 4 tokens steer the choice of each next token (a Gaussian copula watermark with a context width of 4). The key is not published, and a client cannot turn the watermark off.</p>
-        <p>The detector splits the text into the model's tokens and runs a statistical test that gives a p-value: the probability that a text without the watermark shows at least as much evidence of it. For <code>bggpt-gemma-3-27b</code> the test also uses the model's own probabilities for the text; for <code>bggpt-qwen3-122b</code> it uses the tokens alone. A text is reported as watermarked at a p-value of 0.05 or less. The two models are checked together and share this threshold equally (0.025 each), so a text with neither watermark is reported as watermarked with a probability of at most 5%.</p>
+        <p>The watermark is applied to answers of <code>bggpt-gemma-3-27b</code> through the BgGPT API and on bggpt.ai generated since 1 December 2026. The watermark may not be reliably detected in very short texts or in texts that leave little choice of words (e.g. code or highly factual text). A text that has been translated, edited, paraphrased or substantially changed after it was generated may also lose its watermark.</p>
 
         <h3>Checking a text</h3>
-        <p>To check whether a text shows evidence of the watermark, paste it together with your key at <a href="https://bggpt.ai/watermark-detector">bggpt.ai/watermark-detector</a>, or send it to <code>/v1/watermark/detect</code>. This requires a detection key, which you can request at <a href="https://bggpt.ai/detector/request">bggpt.ai/detector/request</a>. If you already have a BgGPT API key, it can be enabled for checks instead.</p>
+        <p>To check whether a text carries the watermark, send it to <code>/v1/watermark/detect</code> or paste it at <a href="https://bggpt.ai/watermark-detector">bggpt.ai/watermark-detector</a>. This requires a detection key, which you can request at <a href="https://bggpt.ai/detector/request">bggpt.ai/detector/request</a>.</p>
         <Code code={`curl -X POST ${apiServer}/v1/watermark/detect \\
   -H "Content-Type: application/json" \\
   -H "Authorization: Bearer YOUR_DETECTION_KEY" \\
@@ -249,56 +232,13 @@ response = client.chat.completions.create(
     "model": "bggpt-gemma-3-27b",
     "text": "текстът за проверка"
   }'`} lang="bash" theme="github-dark" />
-        <p><code>model</code> must be <code>bggpt-gemma-3-27b</code>; the text is checked for the watermarks of both models above. The text is neither stored nor logged.</p>
-
-        <h3>The result</h3>
-        <p>The response is JSON:</p>
-        <Code code={`{
-  "report": {
-    "iss": "INSAIT",
-    "iat": 1795568400,
-    "timestamp": "2026-11-25T01:00:00Z",
-    "detector": "insait-watermark-detector/2",
-    "model": "bggpt-gemma-3-27b",
-    "content_sha256": "<SHA-256 of the text as sent>",
-    "verdict": "watermarked",
-    "p_value": 6.2e-12,
-    "p_value_threshold": 0.05,
-    "min_tokens": 200,
-    "results": [
-      {"model": "bggpt-gemma-3-27b", "test": "weighted", "verdict": "watermarked",
-       "p_value": 3.1e-12, "p_value_threshold": 0.025, "tokens": 612, "scored_tokens": 608},
-      {"model": "bggpt-qwen3-122b", "test": "plain", "verdict": "not_detected",
-       "p_value": 0.41, "p_value_threshold": 0.025, "tokens": 598, "scored_tokens": 590}
-    ]
-  },
-  "signed_report": "<the report as a JWT, signed with Ed25519>",
-  "file": {
-    "name": "bggpt-watermark-check-20261125T010000Z-<start of the hash>.pdf",
-    "content_type": "application/pdf",
-    "base64": "<the report as a PDF, signed with C2PA>"
-  }
-}`} lang="json" theme="github-dark" />
+        <p>The response contains the result (<code>verdict</code>), the p-value (<code>p_value</code>), the SHA-256 hash of the text (<code>content_sha256</code>), the detector's identifier (<code>detector</code>, currently <code>insait-watermark-detector/1</code>) and a timestamp (<code>timestamp</code>). INSAIT also signs the same report as a JWT (<code>signed_report</code>) and as a PDF with a Content Credentials (C2PA) signature (<code>file</code>), which can be verified with the certificate at <a href="https://bggpt.ai/watermark/insait-watermark-ca.pem">bggpt.ai/watermark/insait-watermark-ca.pem</a>. The text is not stored.</p>
         <ul>
-          <li><code>report</code>: the result. <code>timestamp</code> is the time of the check (UTC), <code>detector</code> the detector's identifier and version, and <code>content_sha256</code> the SHA-256 hash of the text as sent, which ties the report to the text without the text being stored. <code>verdict</code> and <code>p_value</code> are the overall result; <code>results</code> has one entry per model, with the number of tokens checked.</li>
-          <li><code>signed_report</code>: the same report as a JWT, signed by INSAIT with Ed25519, with the same key as the PDF below. The JWT header's <code>kid</code> names the key.</li>
-          <li><code>file</code>: the report as a one-page PDF, signed with Content Credentials (C2PA). It can be verified with INSAIT's certificate at <a href="https://bggpt.ai/watermark/insait-watermark-ca.pem">bggpt.ai/watermark/insait-watermark-ca.pem</a>.</li>
+          <li><code>watermarked</code>: the text carries the watermark (p-value of 0.05 or less). The probability of getting this result for a text without the watermark is no more than 5%.</li>
+          <li><code>not_detected</code>: not enough evidence of the watermark was found. This does not prove that a person wrote the text.</li>
+          <li><code>too_short</code>: the text is shorter than 200 tokens and was not checked; the result is inconclusive.</li>
         </ul>
-
-        <h3>Interpreting the result</h3>
-        <ul>
-          <li><code>watermarked</code> (positive): the text shows the watermark of at least one of the models (p-value of 0.05 or less). This is statistical evidence, not proof: a text without the watermark is reported as watermarked with a probability of up to 5%. The smaller the p-value, the stronger the evidence. The result does not say how much of the text was generated.</li>
-          <li><code>not_detected</code> (negative): the text does not show enough evidence of the watermark. This does not mean that a person wrote it: it may have been generated without the watermark (see above), changed afterwards, or generated by another model.</li>
-          <li><code>too_short</code> (inconclusive): the text has fewer than 200 tokens and was not checked.</li>
-        </ul>
-        <p>The overall <code>verdict</code> is <code>watermarked</code> if it is so for at least one model, otherwise <code>too_short</code> if it is so for at least one model, otherwise <code>not_detected</code>.</p>
-
-        <h3>Limits</h3>
-        <ul>
-          <li>A check needs at least 200 tokens (<code>min_tokens</code> in the report). A text of more than 8192 tokens is refused with HTTP 413.</li>
-          <li>Rate limit: 20 requests per minute per key, the same as for the API. Checks made with an API key count towards that key's limit. Over the limit, the API answers with HTTP 429.</li>
-          <li>Any <code>model</code> other than <code>bggpt-gemma-3-27b</code> is answered with HTTP 404.</li>
-        </ul>
+        <p>Each key can make up to 20 requests per minute.</p>
 
         <h2 id="notes">Notes</h2>
         <ul>
@@ -515,27 +455,10 @@ response = client.chat.completions.create(
         <p>Съгласно Общите условия, отговорите, генерирани чрез BgGPT API, са маркирани с невидима машинночетима маркировка („воден знак“), която позволява последваща проверка дали даден текст е генериран или обработен с BgGPT. Тази функционалност улеснява интегрирането на BgGPT в продукти и услуги на трети страни, като подпомага доставчиците им при изпълнението на приложимите изисквания за маркиране на генерираното съдържание съгласно европейския Акт за изкуствения интелект (AI Act).</p>
         <p>За баланс между качеството на отговорите и надеждността на водния знак препоръчваме <code>temperature=0.3</code> за обичайни задачи и <code>temperature=0.5</code> с <code>min_p=0.05</code> за творчески текстове. При използване на други стойности не можем да гарантираме, че се запазва нивото на ефективност и надеждност на проверките за воден знак: при по-ниска <code>temperature</code> (включително 0) или при по-силно ограничаване на избора на думи, например чрез по-ниски стойности на <code>top_p</code> и <code>top_k</code> или по-високи стойности на <code>min_p</code>, той отслабва или липсва. Текстове с дължина под 200 токена може да са твърде кратки за ефективно засичане на воден знак.</p>
 
-        <h3>Поддържани системи и модели</h3>
-        <ul>
-          <li>BgGPT API: отговорите на <code>bggpt-gemma-3-27b</code>.</li>
-          <li>bggpt.ai: отговорите на <code>bggpt-gemma-3-27b</code>, включително отговорите с разсъждение, чиято чернова се пише от <code>bggpt-qwen3-122b</code> (Qwen3.5-122B-A10B) и се преработва от <code>bggpt-gemma-3-27b</code>. Такъв отговор може да носи единия от двата водни знака или и двата.</li>
-          <li>Отговори, генерирани от 1 декември 2026 г. нататък. По-ранните отговори нямат воден знак.</li>
-          <li>Версия на детектора: <code>insait-watermark-detector/2</code>. Всеки доклад посочва версията, с която е изготвен.</li>
-        </ul>
-
-        <h3>Кога водният знак не се прилага или е по-малко надежден</h3>
-        <ul>
-          <li>Не се прилага: при заявки с <code>temperature=0</code> и при отговори, генерирани преди включването на водния знак.</li>
-          <li>Почти не се засича: в отговори, генерирани с <code>temperature</code> 0.2 или по-ниска.</li>
-          <li>Отслабва: при ограничаване на избора на думи, например чрез по-ниски стойности на <code>top_p</code> и <code>top_k</code> или по-високи стойности на <code>min_p</code>; когато текстът е редактиран, перифразиран, преведен или комбиниран с друг текст, което може и да го премахне; както и в кратки текстове. Текстове под 200 токена изобщо не се проверяват.</li>
-        </ul>
-
-        <h3>Методика</h3>
-        <p>Водният знак се добавя при семплирането на отговора: псевдослучайни стойности, получени от таен ключ и предходните 4 токена, насочват избора на всеки следващ токен (воден знак с гаусова копула и ширина на контекста 4). Ключът не се публикува, а клиентът не може да изключи водния знак.</p>
-        <p>Детекторът разделя текста на токените на модела и прилага статистически тест, който дава p-стойност: вероятността текст без воден знак да показва поне толкова признаци на воден знак. За <code>bggpt-gemma-3-27b</code> тестът използва и вероятностите, които самият модел дава на текста, а за <code>bggpt-qwen3-122b</code> – само токените. Текстът се отчита като маркиран при p-стойност 0.05 или по-малка. Двата модела се проверяват заедно и си поделят този праг поравно (по 0.025), така че текст без нито един от двата водни знака се отчита като маркиран с вероятност най-много 5%.</p>
+        <p>Водният знак се прилага към отговорите на <code>bggpt-gemma-3-27b</code> в BgGPT API и в bggpt.ai, генерирани от 1 декември 2026 г. нататък. Маркировката може да не бъде надеждно открита при много кратък текст или текст с ограничени възможности за избор на думи (напр. код или силно фактологичен текст). Текст, който е преведен, редактиран, перифразиран или съществено променен след генерирането му, също може да изгуби водния си знак.</p>
 
         <h3>Проверка на текст</h3>
-        <p>За да проверите дали в даден текст има признаци на воден знак, поставете го заедно с ключа си на <a href="https://bggpt.ai/watermark-detector">bggpt.ai/watermark-detector</a> или го изпратете към <code>/v1/watermark/detect</code>. За това е необходим ключ за детекция, който можете да заявите на <a href="https://bggpt.ai/detector/request">bggpt.ai/detector/request</a>. Ако вече имате ключ за BgGPT API, вместо отделен ключ може да Ви бъде разрешено да проверявате с него.</p>
+        <p>За да проверите дали в даден текст има воден знак, изпратете го към <code>/v1/watermark/detect</code> или го поставете на <a href="https://bggpt.ai/watermark-detector">bggpt.ai/watermark-detector</a>. За това е необходим ключ за детекция, който можете да заявите на <a href="https://bggpt.ai/detector/request">bggpt.ai/detector/request</a>.</p>
         <Code code={`curl -X POST ${apiServer}/v1/watermark/detect \\
   -H "Content-Type: application/json" \\
   -H "Authorization: Bearer YOUR_DETECTION_KEY" \\
@@ -543,56 +466,13 @@ response = client.chat.completions.create(
     "model": "bggpt-gemma-3-27b",
     "text": "текстът за проверка"
   }'`} lang="bash" theme="github-dark" />
-        <p>Стойността на <code>model</code> трябва да е <code>bggpt-gemma-3-27b</code>; текстът се проверява за водните знаци и на двата модела по-горе. Текстът не се съхранява и не се записва в логовете.</p>
-
-        <h3>Резултат</h3>
-        <p>Отговорът е JSON:</p>
-        <Code code={`{
-  "report": {
-    "iss": "INSAIT",
-    "iat": 1795568400,
-    "timestamp": "2026-11-25T01:00:00Z",
-    "detector": "insait-watermark-detector/2",
-    "model": "bggpt-gemma-3-27b",
-    "content_sha256": "<SHA-256 of the text as sent>",
-    "verdict": "watermarked",
-    "p_value": 6.2e-12,
-    "p_value_threshold": 0.05,
-    "min_tokens": 200,
-    "results": [
-      {"model": "bggpt-gemma-3-27b", "test": "weighted", "verdict": "watermarked",
-       "p_value": 3.1e-12, "p_value_threshold": 0.025, "tokens": 612, "scored_tokens": 608},
-      {"model": "bggpt-qwen3-122b", "test": "plain", "verdict": "not_detected",
-       "p_value": 0.41, "p_value_threshold": 0.025, "tokens": 598, "scored_tokens": 590}
-    ]
-  },
-  "signed_report": "<the report as a JWT, signed with Ed25519>",
-  "file": {
-    "name": "bggpt-watermark-check-20261125T010000Z-<start of the hash>.pdf",
-    "content_type": "application/pdf",
-    "base64": "<the report as a PDF, signed with C2PA>"
-  }
-}`} lang="json" theme="github-dark" />
+        <p>Отговорът съдържа резултата (<code>verdict</code>), p-стойността (<code>p_value</code>), SHA-256 хеша на текста (<code>content_sha256</code>), идентификатора на детектора (<code>detector</code>, в момента <code>insait-watermark-detector/1</code>) и времеви печат (<code>timestamp</code>). INSAIT подписва същия доклад и като JWT (<code>signed_report</code>), и като PDF с подпис Content Credentials (C2PA) (<code>file</code>), който може да се провери със сертификата на <a href="https://bggpt.ai/watermark/insait-watermark-ca.pem">bggpt.ai/watermark/insait-watermark-ca.pem</a>. Текстът не се съхранява.</p>
         <ul>
-          <li><code>report</code>: резултатът. <code>timestamp</code> е времето на проверката (UTC), <code>detector</code> – идентификаторът и версията на детектора, а <code>content_sha256</code> – SHA-256 хешът на изпратения текст, който свързва доклада с текста, без текстът да се съхранява. <code>verdict</code> и <code>p_value</code> са общият резултат, а <code>results</code> съдържа по един запис за всеки модел, с броя на проверените токени.</li>
-          <li><code>signed_report</code>: същият доклад като JWT, подписан от INSAIT с Ed25519 със същия ключ като PDF файла по-долу. Полето <code>kid</code> в заглавната част на JWT посочва ключа.</li>
-          <li><code>file</code>: докладът като PDF от една страница, подписан със Content Credentials (C2PA). Подписът може да се провери със сертификата на INSAIT на <a href="https://bggpt.ai/watermark/insait-watermark-ca.pem">bggpt.ai/watermark/insait-watermark-ca.pem</a>.</li>
+          <li><code>watermarked</code>: текстът съдържа воден знак (p-стойност 0.05 или по-малка). Вероятността за получаване на такъв резултат при текст без воден знак е не повече от 5%.</li>
+          <li><code>not_detected</code>: не са открити достатъчно признаци на воден знак. Това не доказва, че текстът е написан от човек.</li>
+          <li><code>too_short</code>: текстът е под 200 токена и не е проверен; резултатът е неубедителен.</li>
         </ul>
-
-        <h3>Тълкуване на резултата</h3>
-        <ul>
-          <li><code>watermarked</code> (положителен): текстът показва водния знак на поне един от моделите (p-стойност 0.05 или по-малка). Това е статистическа улика, а не категорично доказателство: текст без воден знак се отчита като маркиран с вероятност до 5%. Колкото по-малка е p-стойността, толкова по-силна е уликата. Резултатът не показва каква част от текста е генерирана.</li>
-          <li><code>not_detected</code> (отрицателен): текстът не показва достатъчно признаци на воден знак. Това не означава, че е написан от човек: може да е генериран без воден знак (вж. по-горе), да е променен след това или да е генериран от друг модел.</li>
-          <li><code>too_short</code> (неубедителен): текстът има по-малко от 200 токена и не е проверен.</li>
-        </ul>
-        <p>Общият <code>verdict</code> е <code>watermarked</code>, ако такъв е резултатът за поне един модел; иначе <code>too_short</code>, ако такъв е резултатът за поне един модел; иначе <code>not_detected</code>.</p>
-
-        <h3>Ограничения</h3>
-        <ul>
-          <li>За проверка са нужни поне 200 токена (<code>min_tokens</code> в доклада). Текст с повече от 8192 токена се отказва с HTTP 413.</li>
-          <li>Ограничение на честотата на заявките: до 20 заявки в минута на ключ, както при API. Проверките с API ключ се броят в лимита на този ключ. При превишаване API връща HTTP 429.</li>
-          <li>Стойност на <code>model</code>, различна от <code>bggpt-gemma-3-27b</code>, получава HTTP 404.</li>
-        </ul>
+        <p>С един ключ могат да се правят до 20 заявки в минута.</p>
 
         <h2 id="notes-bg">Бележки</h2>
         <ul>
