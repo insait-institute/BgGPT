@@ -224,7 +224,7 @@ response = client.chat.completions.create(
         <p>The watermark is applied to answers of <code>bggpt-gemma-3-27b</code> generated since 1 December 2026 through the BgGPT API, on bggpt.ai and in the BgGPT mobile app. The watermark may not be reliably detected in very short texts or in texts that leave little choice of words (e.g. code or highly factual text). A text that has been translated, edited, paraphrased or substantially changed after it was generated may also lose its watermark.</p>
 
         <h3>Checking a text</h3>
-        <p>To check whether a text carries the watermark, send it to <code>/v1/watermark/detect</code> or paste it at <a href="https://bggpt.ai/watermark-detector">bggpt.ai/watermark-detector</a>. This requires a detection key, which you can request at <a href="https://bggpt.ai/contact?subject=detector">bggpt.ai/contact?subject=detector</a>.</p>
+        <p>To check whether a text carries the watermark, send it to <code>/v1/watermark/detect</code> or paste it at <a href="https://bggpt.ai/watermark-detector">bggpt.ai/watermark-detector</a>. This requires a detection key, which you can request at <a href="https://bggpt.ai/contact?subject=detector">bggpt.ai/contact?subject=detector</a> and which is valid for 6 months.</p>
         <Code code={`curl -X POST ${apiServer}/v1/watermark/detect \\
   -H "Content-Type: application/json" \\
   -H "Authorization: Bearer YOUR_DETECTION_KEY" \\
@@ -459,7 +459,7 @@ response = client.chat.completions.create(
         <p>Водният знак се прилага към отговорите на <code>bggpt-gemma-3-27b</code> в BgGPT API, в bggpt.ai и в мобилното приложение на BgGPT, генерирани от 1 декември 2026 г. нататък. Маркировката може да не бъде надеждно открита при много кратък текст или текст с ограничени възможности за избор на думи (напр. код или силно фактологичен текст). Текст, който е преведен, редактиран, перифразиран или съществено променен след генерирането му, също може да изгуби водния си знак.</p>
 
         <h3>Проверка на текст</h3>
-        <p>За да проверите дали в даден текст има воден знак, изпратете го към <code>/v1/watermark/detect</code> или го поставете на <a href="https://bggpt.ai/watermark-detector">bggpt.ai/watermark-detector</a>. За това е необходим ключ за детекция, който можете да заявите на <a href="https://bggpt.ai/contact?subject=detector">bggpt.ai/contact?subject=detector</a>.</p>
+        <p>За да проверите дали в даден текст има воден знак, изпратете го към <code>/v1/watermark/detect</code> или го поставете на <a href="https://bggpt.ai/watermark-detector">bggpt.ai/watermark-detector</a>. За това е необходим ключ за детекция, който можете да заявите на <a href="https://bggpt.ai/contact?subject=detector">bggpt.ai/contact?subject=detector</a> и който е валиден за период от 6 месеца.</p>
         <Code code={`curl -X POST ${apiServer}/v1/watermark/detect \\
   -H "Content-Type: application/json" \\
   -H "Authorization: Bearer YOUR_DETECTION_KEY" \\
