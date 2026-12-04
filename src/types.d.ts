@@ -39,6 +39,9 @@ export interface Post {
   /** Language of the post */
   lang?: 'en' | 'bg';
 
+  /** Whether to display the BgGPT translation badge. */
+  translatedWithBgGPT?: boolean;
+
   /**  */
   Content?: AstroComponentFactory;
   content?: string;

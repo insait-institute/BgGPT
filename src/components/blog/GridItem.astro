@@ -1,4 +1,5 @@
 ---
+import { micromark } from 'micromark';
 import { APP_BLOG } from 'astrowind:config';
 import type { Post } from '~/types';
 
@@ -63,5 +64,5 @@ const link = APP_BLOG?.post?.isEnabled ? getPermalink(post.permalink, 'post') : 
     }
   </h3>
 
-  <p class="text-muted dark:text-slate-400 text-lg">{post.excerpt}</p>
+  <div class="text-muted dark:text-slate-400 text-lg text-left [overflow-wrap:anywhere] [&_a]:text-primary [&_a]:underline [&_a]:font-medium dark:[&_a]:text-blue-400" set:html={micromark(post.excerpt || '')} />
 </article>

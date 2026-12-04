@@ -56,6 +56,7 @@ const getNormalizedPost = async (post: CollectionEntry<'post'>): Promise<Post> =
     draft = false,
     metadata = {},
     lang = 'en',
+    translatedWithBgGPT = true,
   } = data;
 
   const slug = cleanSlug(id);
@@ -92,6 +93,7 @@ const getNormalizedPost = async (post: CollectionEntry<'post'>): Promise<Post> =
 
     draft: draft,
     lang: lang,
+    translatedWithBgGPT: translatedWithBgGPT,
 
     metadata,
 
